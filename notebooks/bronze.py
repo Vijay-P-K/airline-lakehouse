@@ -37,10 +37,6 @@ bronze_events('booking')
 
 # COMMAND ----------
 
-from pyspark.sql import functions as F
-
-RAW  = '/Volumes/workspace/landing/raw'
-CKPT = '/Volumes/workspace/landing/checkpoints'
 
 CUST = ('customer_id string, first_name string, last_name string, email string, phone string, '
         'date_of_birth string, country_code string, loyalty_tier string, loyalty_points string, '
