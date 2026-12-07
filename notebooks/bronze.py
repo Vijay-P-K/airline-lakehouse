@@ -68,7 +68,7 @@ bronze_files('airports', 'csv', AIR)
 # COMMAND ----------
 
 # MAGIC %sql
-# MAGIC SELECT count(*), min(_batch_date) FROM workspace.bronze.customers
+# MAGIC SELECT count(*), max(_batch_date), min(_batch_date) FROM workspace.bronze.customers
 
 # COMMAND ----------
 
