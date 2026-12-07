@@ -13,3 +13,6 @@ dev = ['pyspark==3.5.2', 'delta-spark==3.2.0', 'pytest', 'ruff']
 
 [tool.setuptools.packages.find]
 where = ['src']
+
+[tool.databricks.environment]
+environment_version = '6'
