@@ -16,3 +16,6 @@ where = ['src']
 
 [tool.databricks.environment]
 environment_version = '6'
+
+[tool.setuptools.package-data]
+airline_lakehouse = ['conf/*.yml', 'quality/rules/*.yml', 'sql/*/*.sql']
