@@ -1,0 +1,5 @@
+rules:
+  - {name: airport_code_iata, type: regex, column: airport_code, pattern: '^[A-Z]{3}$'}
+  - {name: country_code_iso, type: regex, column: country_code, pattern: '^[A-Z]{2}$'}
+  - {name: latitude_range, type: range, column: latitude, min: -90, max: 90}
+  - {name: longitude_range, type: range, column: longitude, min: -180, max: 180}

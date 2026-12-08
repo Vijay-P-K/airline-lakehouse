@@ -15,6 +15,15 @@ class Settings:
     def table(self, layer: str, name: str) -> str:
         return f'{self.catalog}.{layer}.{name}' if self.catalog else f'{layer}.{name}'   # UC vs local
 
+    def checkpoint(self, rel: str) -> str:
+        return f'{self.checkpoints.rstrip("/")}/{rel}'
+
+    def sql_params(self) -> dict:
+        prefix = f'{self.catalog}.' if self.catalog else ''
+        params = {layer: f'{prefix}{layer}' for layer in ('bronze', 'silver', 'gold', 'ops')}
+        params['tblprops'] = ''
+        return params
+
 
 def load_settings(env: str | None = None) -> Settings:
     env = env or os.environ.get('AIRLINE_ENV', 'local')

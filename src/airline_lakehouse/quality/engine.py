@@ -1,5 +1,12 @@
 from dataclasses import dataclass, field
+from importlib import resources
+
+import yaml
 from pyspark.sql import functions as F
+
+RULE_TYPES = {'expression', 'not_null', 'accepted_values', 'regex', 'range'}
+SEVERITIES = {'error', 'warn'}
+_PARAM_KEYS = ('values', 'pattern', 'expr', 'min', 'max')
 
 
 @dataclass(frozen=True)
@@ -9,6 +16,27 @@ class Rule:
     severity: str = 'error'          # error => quarantine, warn => count only
     column: str | None = None
     params: dict = field(default_factory=dict)
+
+    def __post_init__(self):
+        if self.type not in RULE_TYPES:
+            raise ValueError(f'unknown rule type: {self.type}')
+        if self.severity not in SEVERITIES:
+            raise ValueError(f'unknown severity: {self.severity}')
+
+
+def load_rules(dataset: str) -> list[Rule]:
+    """Read quality/rules/{dataset}.yml; param keys may sit at the rule level for readability."""
+    text = (resources.files('airline_lakehouse') / 'quality' / 'rules' / f'{dataset}.yml').read_text()
+    rules = []
+    for raw in yaml.safe_load(text)['rules']:
+        raw = dict(raw)
+        params = dict(raw.pop('params', {}) or {})
+        for k in _PARAM_KEYS:
+            if k in raw:
+                params[k] = raw.pop(k)
+        raw['params'] = params
+        rules.append(Rule(**raw))
+    return rules
 
 
 def passes(rule):                      # True when the row satisfies the rule
@@ -39,3 +67,19 @@ def _failed(rules):
 def apply_rules(df, rules):
     return (df.withColumn('_dq_errors', _failed([r for r in rules if r.severity == 'error']))
               .withColumn('_dq_warnings', _failed([r for r in rules if r.severity == 'warn'])))
+
+
+def split_valid_invalid(checked):
+    return checked.where(F.size('_dq_errors') == 0), checked.where(F.size('_dq_errors') > 0)
+
+
+def metrics(checked, rules) -> dict:
+    """total / quarantined / per-rule failure counts, from a single pass over the checked rows."""
+    aggs = [F.count(F.lit(1)).alias('total'),
+            F.sum(F.when(F.size('_dq_errors') > 0, 1).otherwise(0)).alias('quarantined')]
+    for r in rules:
+        col = '_dq_errors' if r.severity == 'error' else '_dq_warnings'
+        aggs.append(F.sum(F.when(F.array_contains(col, r.name), 1).otherwise(0)).alias(f'__{r.name}'))
+    row = checked.agg(*aggs).first()
+    return {'total': row['total'] or 0, 'quarantined': row['quarantined'] or 0,
+            'rules': {r.name: (r.severity, row[f'__{r.name}'] or 0) for r in rules}}

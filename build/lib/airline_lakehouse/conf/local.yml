@@ -1,0 +1,6 @@
+# Local development (delta-spark on a laptop): two-level table names, local folders.
+env: local
+catalog: null
+storage:
+  landing: ./landing
+  checkpoints: ./checkpoints

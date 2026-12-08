@@ -1,0 +1,8 @@
+rules:
+  - {name: event_id_present, type: not_null, column: event_id}
+  - {name: event_type_known, type: accepted_values, column: event_type, values: [BOOKING_CREATED, BOOKING_CANCELLED]}
+  - {name: pnr_format, type: regex, column: pnr, pattern: '^[A-Z0-9]{6}$'}
+  - {name: status_known, type: accepted_values, column: status, values: [CONFIRMED, TICKETED, CHECKED_IN, CANCELLED]}
+  - {name: amount_nonneg, type: range, column: total_amount, min: 0}
+  - {name: has_segments, type: expression, expr: 'coalesce(size(segments), 0) > 0'}
+  - {name: customer_id_format, type: expression, severity: warn, expr: 'customer_id IS NULL OR customer_id RLIKE "^C[0-9]{7}$"'}
