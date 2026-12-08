@@ -39,4 +39,15 @@ q = (spark.readStream.table(settings.table('bronze', 'flight_events')).writeStre
      .option('checkpointLocation', settings.checkpoint('silver/flight'))
      .foreachBatch(lambda df, bid: process_flight_batch(settings, df, bid))
      .trigger(availableNow=True).start())
+
 q.awaitTermination()
+
+latest = latest_per_pnr(valid)                                      # your Step 14 window function
+existing = spark.table(bookings_tbl).select('pnr', F.col('last_event_ts').alias('_old_ts'))
+to_apply = (latest.join(existing, 'pnr', 'left')
+            .where(F.col('_old_ts').isNull() | (F.col('event_ts') > F.col('_old_ts'))).drop('_old_ts'))   # ignore stale events
+
+delete_matching(spark, to_apply.select('pnr').distinct(), segments_tbl, ['pnr'])        # 1. remove old segments
+to_segments(to_apply).write.format('delta').mode('append').saveAsTable(segments_tbl)    # 2. write new segments
+merge_upsert(spark, to_bookings(to_apply), bookings_tbl, ['pnr'],
+             update_condition='s.last_event_ts > t.last_event_ts')                      # 3. header LAST = commit marker
