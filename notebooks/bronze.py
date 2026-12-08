@@ -68,8 +68,3 @@ bronze_files('airports', 'csv', AIR)
 
 # COMMAND ----------
 
-# MAGIC %sql
-# MAGIC DESCRIBE HISTORY workspace.bronze.flight_events
-
-# COMMAND ----------
-
