@@ -1,0 +1,4 @@
+rules:
+  - {name: rate_date_present, type: not_null, column: rate_date}
+  - {name: currency_iso, type: regex, column: currency, pattern: '^[A-Z]{3}$'}
+  - {name: rate_positive, type: range, column: inr_per_unit, min: 0}

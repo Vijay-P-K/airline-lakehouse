@@ -1,0 +1,4 @@
+rules:
+  - {name: tail_number_present, type: not_null, column: tail_number}
+  - {name: status_known, type: accepted_values, column: status, values: [ACTIVE, RETIRED, MAINTENANCE, UNKNOWN]}
+  - {name: seats_sane, type: range, column: seats_economy, min: 0, max: 900}

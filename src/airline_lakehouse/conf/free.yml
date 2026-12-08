@@ -5,7 +5,8 @@
 #   CREATE VOLUME IF NOT EXISTS workspace.landing.checkpoints;  -- streaming/Auto Loader state
 #   CREATE VOLUME IF NOT EXISTS workspace.landing.artifacts;    -- the built wheel
 
-env: free, 
-catalog: workspace, 
-landing: /Volumes/workspace/landing/raw, 
-checkpoints: /Volumes/workspace/landing/checkpoints
+env: free
+catalog: workspace
+storage:
+  landing: /Volumes/workspace/landing/raw
+  checkpoints: /Volumes/workspace/landing/checkpoints

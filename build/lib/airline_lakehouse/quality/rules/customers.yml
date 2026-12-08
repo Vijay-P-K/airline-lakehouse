@@ -1,0 +1,6 @@
+rules:
+  - {name: customer_id_format, type: regex, column: customer_id, pattern: '^[C][0-9]{7}$'}
+  - {name: country_code_iso, type: regex, column: country_code, pattern: '^[A-Z]{2}$'}
+  - {name: updated_at_present, type: not_null, column: updated_at}
+  - {name: loyalty_tier_known, type: accepted_values, column: loyalty_tier, values: [BLUE, SILVER, GOLD, PLATINUM]}
+  - {name: email_format, type: expression, severity: warn, expr: 'email IS NULL OR email LIKE "%@%"'}
