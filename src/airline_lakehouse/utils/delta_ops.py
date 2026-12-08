@@ -39,6 +39,7 @@ q = (spark.readStream.table(settings.table('bronze', 'flight_events')).writeStre
      .option('checkpointLocation', settings.checkpoint('silver/flight'))
      .foreachBatch(lambda df, bid: process_flight_batch(settings, df, bid))
      .trigger(availableNow=True).start())
+
 q.awaitTermination()
 
 latest = latest_per_pnr(valid)                                      # your Step 14 window function
