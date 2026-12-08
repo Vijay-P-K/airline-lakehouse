@@ -1,0 +1,7 @@
+rules:
+  - {name: event_id_present, type: not_null, column: event_id}
+  - {name: event_type_known, type: accepted_values, column: event_type, values: [SCHEDULED, DEPARTED, ARRIVED, CANCELLED]}
+  - {name: origin_iata, type: regex, column: origin, pattern: '^[A-Z]{3}$'}
+  - {name: delay_range, type: range, column: delay_minutes, min: -60, max: 1440}
+  - {name: origin_ne_destination, type: expression, expr: 'origin <> destination OR origin IS NULL'}
+  - {name: odd_schedule, type: expression, severity: warn, expr: 'tail_number IS NOT NULL'}
