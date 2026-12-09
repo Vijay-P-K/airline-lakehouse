@@ -53,14 +53,15 @@ Bronze is append-only raw. Silver parses, applies YAML data-quality rules (error
 
 | Measurement | Value |
 | --- | --- |
-| Bronze rows (flight / booking / customers / airports events) | 120 / 225 / 200 / 6 |
+| Bronze rows (flight / booking / customers / airports events) | 120 / 225 / 600 / 6 (customers includes re-reads; see drill 8) |
 | Silver flight_events (after dedupe + quarantine) | 117 |
 | Silver flights (ARRIVED / CANCELLED) | 40 (39 / 1) |
 | Silver bookings (PNRs) / booking segments | 198 / 360 |
 | Gold fact_flight / fact_booking_segment / agg_route_daily | 40 / 360 / 22 |
-| Gold dim_customer (single version; SCD2-ready) | 201 |
+| Gold dim_customer (after 12-06 CRM upgrade snapshot) | 221 rows — 20 closed SCD2 versions, 201 current |
 | Quarantined rows (flight / booking domain) | 4 (2 / 2) |
-| DQ rule evaluations logged (ops.dq_results) | 82 |
+| DQ rule evaluations logged (ops.dq_results) | 87 |
+| Point-in-time join (live catalog, e.g. PNR KFZ8HL, booked 2026-11-13) | tier then BLUE, now SILVER |
 | CI test suite (unit + integration) | 17 passed, exit 0, 402 s |
 | SCD2 upgrade drill: dim_customer versions / closed | 331 / 30 (300 customers +1 unknown) |
 | Point-in-time drill (booking 2026-11-17) | tier then BLUE, now SILVER |
