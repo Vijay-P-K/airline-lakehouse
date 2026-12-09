@@ -29,3 +29,13 @@ What has been done in-repo, and the few items that can only be finished from the
 ## Verification
 
 After the UI steps: repo page shows the license badge (MIT), topics render under About, tags are listed under Releases/Tags, and the pinned card appears on your profile.
+
+## Paste-ready values
+
+**Topics** (About → gear, paste into Topics): `databricks delta-lake unity-catalog lakehouse medallion-architecture spark data-engineering airflow github-actions`
+
+**Description** (same panel): Medallion lakehouse on Databricks Free Edition: Auto Loader ingestion, DQ-gated Silver with quarantine, SCD2 Gold star schema, Airflow orchestration, full CI.
+
+**v1.0 release notes** (Releases → Draft new release → tag `v1.0` → paste `docs/release-v1.0.md`):
+
+**v0.4-cicd release notes** (optional second release, tag `v0.4-cicd`): CI/CD slice — GitHub Actions CD (deploy + migrate on main push), serverless DAB jobs (silver_batch, migrate), config-only staging/prod targets, rollback tag.
