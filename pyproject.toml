@@ -11,6 +11,15 @@ dependencies = ['pyyaml>=6']
 [project.optional-dependencies]
 dev = ['pyspark==3.5.2', 'delta-spark==3.2.0', 'pytest', 'ruff']
 
+[project.scripts]
+migrate = 'airline_lakehouse.pipelines.migrate:main'
+bronze_stream = 'airline_lakehouse.pipelines.bronze_stream:main'
+bronze_batch = 'airline_lakehouse.pipelines.bronze_batch:main'
+silver_stream = 'airline_lakehouse.pipelines.silver_stream:main'
+silver_batch = 'airline_lakehouse.pipelines.silver_batch:main'
+gold = 'airline_lakehouse.pipelines.gold:main'
+dq_checks = 'airline_lakehouse.pipelines.dq_checks:main'
+
 [tool.setuptools.packages.find]
 where = ['src']
 
@@ -19,3 +28,13 @@ environment_version = '6'
 
 [tool.setuptools.package-data]
 airline_lakehouse = ['conf/*.yml', 'quality/rules/*.yml', 'sql/*/*.sql']
+
+[tool.ruff]
+line-length = 100
+
+[tool.pytest.ini_options]
+pythonpath = ['src', 'tools']
+markers = [
+    'spark: tests that build a Spark session',
+    'integration: end-to-end pipeline tests on local Delta',
+]

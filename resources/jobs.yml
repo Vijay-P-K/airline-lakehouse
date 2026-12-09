@@ -1,0 +1,18 @@
+# Serverless job: python_wheel_task in a job environment that installs the built wheel.
+# Current serverless syntax: job.environments[].spec.environment_version (the older `client` key is deprecated).
+resources:
+  jobs:
+    silver_batch:
+      name: airline_${bundle.target}_silver_batch
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: '6'          # matches [tool.databricks.environment] in pyproject.toml
+            dependencies: ['../dist/*.whl']
+      tasks:
+        - task_key: silver
+          environment_key: default
+          python_wheel_task:
+            package_name: airline_lakehouse
+            entry_point: silver_batch
+            parameters: ['--env', 'free']

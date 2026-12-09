@@ -1,0 +1,21 @@
+# Declarative Automation Bundle: serverless (Free Edition) — no cluster config anywhere.
+# The zip's classic-cluster version (dev/staging/prod, service-principal run_as, spot,
+# streaming backlog alerts) collapses to this single dev target on Free Edition.
+bundle:
+  name: airline-lakehouse
+
+artifacts:
+  airline_lakehouse:
+    type: whl
+    build: python -m pip wheel . --no-deps -w dist   # `python -m build` unavailable on this CLI compute; wheel lands in dist/ either way
+    path: .
+
+include:
+  - resources/*.yml
+
+targets:
+  dev:
+    mode: development
+    default: true
+    workspace:
+      host: 'https://dbc-9196129d-7713.cloud.databricks.com'
