@@ -1,0 +1,29 @@
+# One-shot topic creation: must tolerate the broker not being Ready yet,
+# so each topic is created in an until-loop; OnFailure + backoffLimit covers pod restarts.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: kafka-topics
+  namespace: airline
+spec:
+  backoffLimit: 6
+  template:
+    metadata:
+      labels:
+        app: kafka-topics
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: topics
+          image: apache/kafka:3.8.0
+          command: ['/bin/sh', '-c']
+          args:
+            - |
+              BS=kafka-0.kafka.airline.svc.cluster.local:9092
+              for t in flight.events.v1 booking.events.v1; do
+                until /opt/kafka/bin/kafka-topics.sh --bootstrap-server $BS \
+                      --create --if-not-exists --topic $t --partitions 6 --replication-factor 1; do
+                  echo "waiting for broker ($t)..."; sleep 5
+                done
+                echo "topic $t ready"
+              done
