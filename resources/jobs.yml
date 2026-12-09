@@ -16,3 +16,18 @@ resources:
             package_name: airline_lakehouse
             entry_point: silver_batch
             parameters: ['--env', 'free']
+
+    migrate:
+      name: airline_${bundle.target}_migrate
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: '6'
+            dependencies: ['../dist/*.whl']
+      tasks:
+        - task_key: migrate
+          environment_key: default
+          python_wheel_task:
+            package_name: airline_lakehouse
+            entry_point: migrate
+            parameters: ['--env', 'free']
