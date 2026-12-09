@@ -1,5 +1,7 @@
 # Demo recording storyboard (5 minutes)
 
+**Recording kit (verified 2026-12-09):** run `notebooks/demo` in your Databricks workspace — every beat is a runnable cell with its expected output in a comment, so the capture is click-through. The day-3 CRM snapshot for the live drop-files beat is pre-staged at `/Volumes/workspace/landing/artifacts/demo-staging/ingest_date=2026-12-07/` — during recording, copy it into `/Volumes/workspace/landing/raw/customers/` and run the bronze + silver stages. The SCD2/point-in-time numbers below are live in the `workspace` catalog (20 upgraded customers, `dim_customer` 221 rows), not a scratch environment.
+
 Recording checklist: 1920x1080, terminal + browser split screen, narrate every SQL result. Each beat lists where to click and what the viewer must see. Numbers to quote are in README's results table.
 
 | Time | Beat | Screen & action | What the viewer sees |
