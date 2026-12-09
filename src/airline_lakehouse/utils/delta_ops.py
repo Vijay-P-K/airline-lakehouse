@@ -35,32 +35,3 @@ def flight_state_merge_set():
     s['last_event_ts'] = 'GREATEST(s.last_event_ts, t.last_event_ts)'
     return s
 
-def process_flight_batch(settings, batch_df, batch_id):
-    spark, rules = batch_df.sparkSession, load_rules('flight_events')
-    checked = apply_rules(parse_flight_events(batch_df), rules).cache()
-    try:
-        valid, invalid = split_valid_invalid(checked)
-        events = to_silver_events(valid)                              # select columns, dropDuplicates(['event_id'])
-        merge_insert_only(spark, events, settings.table('silver', 'flight_events'), ['event_id', 'event_date'])
-        merge_upsert(spark, build_flight_state(events), settings.table('silver', 'flights'),
-                     ['flight_key'], update_set=flight_state_merge_set())
-        write_quarantine(settings, invalid, 'flight_events', batch_id)      # raw value + failed rule names
-    finally:
-        checked.unpersist()
-
-q = (spark.readStream.table(settings.table('bronze', 'flight_events')).writeStream
-     .option('checkpointLocation', settings.checkpoint('silver/flight'))
-     .foreachBatch(lambda df, bid: process_flight_batch(settings, df, bid))
-     .trigger(availableNow=True).start())
-
-q.awaitTermination()
-
-latest = latest_per_pnr(valid)                                      # your Step 14 window function
-existing = spark.table(bookings_tbl).select('pnr', F.col('last_event_ts').alias('_old_ts'))
-to_apply = (latest.join(existing, 'pnr', 'left')
-            .where(F.col('_old_ts').isNull() | (F.col('event_ts') > F.col('_old_ts'))).drop('_old_ts'))   # ignore stale events
-
-delete_matching(spark, to_apply.select('pnr').distinct(), segments_tbl, ['pnr'])        # 1. remove old segments
-to_segments(to_apply).write.format('delta').mode('append').saveAsTable(segments_tbl)    # 2. write new segments
-merge_upsert(spark, to_bookings(to_apply), bookings_tbl, ['pnr'],
-             update_condition='s.last_event_ts > t.last_event_ts')                      # 3. header LAST = commit marker
