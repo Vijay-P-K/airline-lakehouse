@@ -1,4 +1,5 @@
 """Bronze event ingestion: raw text lines (files) or Kafka topics -> bronze.{domain}_events (append log)."""
+"""Bronze event ingestion: raw text lines -> bronze.{domain}_events (Auto Loader, append log)."""
 import argparse
 import uuid
 
@@ -10,6 +11,9 @@ from ..config import load_settings
 from ..local_spark import get_spark
 
 KAFKA_CONNECTOR = 'org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.2'
+
+from ._base import files_to_bronze, read_files
+from ..config import load_settings
 
 
 def _trigger(trigger):
@@ -51,6 +55,18 @@ def run(spark, settings, topics, trigger='availableNow', source='files', run_id=
               .toTable(settings.table('bronze', f'{domain}_events'))
               .awaitTermination())
         print(f'bronze_stream: {domain} drained from {source}')
+def run(spark, settings, topics, trigger='availableNow', source='files', run_id=None):
+    if source != 'files':
+        raise ValueError(f'unsupported source {source!r}: free edition ingests files only')
+    run_id = run_id or uuid.uuid4().hex
+    for domain in topics:
+        bronze = files_to_bronze(read_files(spark, settings, domain), f'{domain}.events.v1', run_id)
+        (bronze.writeStream
+              .option('checkpointLocation', settings.checkpoint(f'bronze/{domain}'))
+              .trigger(**_trigger(trigger))
+              .toTable(settings.table('bronze', f'{domain}_events'))
+              .awaitTermination())
+        print(f'bronze_stream: {domain} drained')
 
 
 def main(argv=None):
@@ -63,4 +79,5 @@ def main(argv=None):
     spark = (SparkSession.builder.getOrCreate() if on_databricks()  # runtime ships Delta (+ Kafka connector)
              else get_spark('bronze_stream', [KAFKA_CONNECTOR] if a.source == 'kafka' else []))
     run(spark, load_settings(a.env),
+    run(SparkSession.builder.getOrCreate(), load_settings(a.env),
         [t.strip() for t in a.topics.split(',') if t.strip()], a.trigger, a.source)

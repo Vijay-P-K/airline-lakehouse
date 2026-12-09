@@ -31,3 +31,4 @@ def load_settings(env: str | None = None) -> Settings:
     raw = yaml.safe_load((resources.files('airline_lakehouse') / 'conf' / f'{env}.yml').read_text())
     return Settings(raw['env'], raw.get('catalog'), raw['storage']['landing'], raw['storage']['checkpoints'],
                     kafka_bootstrap=raw.get('kafka', {}).get('bootstrap_servers', 'localhost:9092'))
+    return Settings(raw['env'], raw.get('catalog'), raw['storage']['landing'], raw['storage']['checkpoints'])
