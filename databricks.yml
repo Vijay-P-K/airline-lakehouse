@@ -1,0 +1,38 @@
+# Declarative Automation Bundle: serverless (Free Edition) — no cluster config anywhere.
+# The zip's classic-cluster version (dev/staging/prod, service-principal run_as, spot,
+# streaming backlog alerts) collapses to this single dev target on Free Edition.
+bundle:
+  name: airline-lakehouse
+
+artifacts:
+  airline_lakehouse:
+    type: whl
+    build: python -m pip wheel . --no-deps -w dist   # `python -m build` unavailable on this CLI compute; wheel lands in dist/ either way
+    path: .
+
+include:
+  - resources/*.yml
+
+targets:
+  dev:
+    mode: development
+    default: true
+    workspace:
+      host: 'https://dbc-9196129d-7713.cloud.databricks.com'
+
+  # ---- Multi-environment layout: CONFIGURATION ONLY ----
+  # One Free Edition workspace = one real environment (dev above). The staging/prod targets below
+  # show how they would look with real workspaces; with real workspaces you would also gate prod
+  # on a GitHub environment with required reviewers and release only from a Git tag verified on
+  # main (the zip does this in workflows/release.yml / _deploy.yml). Deploying them here would
+  # need DATABRICKS_HOST/TOKEN for those workspaces, which do not exist.
+  staging:
+    mode: production
+    workspace:
+      host: 'https://<staging-workspace>.cloud.databricks.com'
+  prod:
+    mode: production
+    workspace:
+      host: 'https://<prod-workspace>.cloud.databricks.com'
+    run_as:
+      service_principal_name: '<prod-service-principal>'

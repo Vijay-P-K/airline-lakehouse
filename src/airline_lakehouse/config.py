@@ -11,6 +11,7 @@ class Settings:
     catalog: str | None
     landing: str
     checkpoints: str
+    kafka_bootstrap: str = 'localhost:9092'
 
     def table(self, layer: str, name: str) -> str:
         return f'{self.catalog}.{layer}.{name}' if self.catalog else f'{layer}.{name}'   # UC vs local
@@ -28,4 +29,5 @@ class Settings:
 def load_settings(env: str | None = None) -> Settings:
     env = env or os.environ.get('AIRLINE_ENV', 'local')
     raw = yaml.safe_load((resources.files('airline_lakehouse') / 'conf' / f'{env}.yml').read_text())
-    return Settings(raw['env'], raw.get('catalog'), raw['storage']['landing'], raw['storage']['checkpoints'])
+    return Settings(raw['env'], raw.get('catalog'), raw['storage']['landing'], raw['storage']['checkpoints'],
+                    kafka_bootstrap=raw.get('kafka', {}).get('bootstrap_servers', 'localhost:9092'))

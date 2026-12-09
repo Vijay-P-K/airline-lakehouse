@@ -4,3 +4,5 @@ catalog: null
 storage:
   landing: ./landing
   checkpoints: ./checkpoints
+kafka:
+  bootstrap_servers: localhost:9092   # docker-compose kafka, host listener
